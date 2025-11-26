@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.avero.CustomSnackbar
+import com.example.avero.PhoneLoginDialog
 import com.example.avero.R
 import com.example.avero.isValidEmail
 import com.example.avero.model.Authentication
@@ -64,8 +65,12 @@ fun LoginScreen(
     var snackBarMessage by remember { mutableStateOf<String?>(null) }
     var isSuccess by remember { mutableStateOf(true) }
 
+    var showPhoneLoginDialog by remember { mutableStateOf(false) }
+
     val scope= rememberCoroutineScope()
     val snackbarHostState= remember { SnackbarHostState() }
+
+
 
     LaunchedEffect(snackBarMessage) {
         snackBarMessage?.let {
@@ -74,6 +79,22 @@ fun LoginScreen(
         }
     }
 
+
+    if (showPhoneLoginDialog) {
+        PhoneLoginDialog(
+            onDismiss = { showPhoneLoginDialog = false },
+            onSuccess = {
+                showPhoneLoginDialog = false
+                snackBarMessage = "Đăng nhập thành công bằng số điện thoại!"
+                isSuccess = true
+                onNavigateToMain()
+            },
+            onError = { msg ->
+                snackBarMessage = msg
+                isSuccess = false
+            }
+        )
+    }
 
     Scaffold(
         snackbarHost = { CustomSnackbar(
@@ -193,6 +214,16 @@ fun LoginScreen(
                     )
                 ) {
                     Text("Đăng nhập", fontWeight = FontWeight.Bold)
+                }
+
+                // Nút đăng nhập bằng số điện thoại
+                Button(
+                    onClick = { showPhoneLoginDialog = true },
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50), contentColor = Color.White)
+                ) {
+                    Text("Đăng nhập bằng số điện thoại", fontWeight = FontWeight.Bold)
                 }
 
                 // Footer
